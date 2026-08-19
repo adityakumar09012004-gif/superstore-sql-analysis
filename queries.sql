@@ -66,7 +66,6 @@ WHERE Profit_rank <= 10;
 
 
 -- Q4: Region & State Performance
--- Q4: Region & State Performance
 SELECT Region, State ,
 ROUND (SUM (Sales) , 2 ) AS total_sales,
 ROUND (SUM (profit)  , 2 ) as total_profit,
@@ -74,3 +73,25 @@ COUNT(DISTINCT  Order_ID) AS Total_orders
 FROM Orders
 GROUP BY Region , State
 ORDER BY total_profit DESC;
+
+-- Bonus Query: Discount ka Profit pe impact
+SELECT
+    CASE 
+        WHEN Discount = 0 THEN 'No Discount'
+        WHEN Discount <= 0.2 THEN 'Low Discount (0-20%)'
+        WHEN Discount <= 0.4 THEN 'Medium Discount (20-40%)'
+        ELSE 'High Discount (40%+)'
+    END AS DiscountBand,
+    COUNT(*) AS TotalOrders,
+    CAST(SUM(Sales)  AS DECIMAL(12,2)) AS TotalSales,
+    CAST(SUM(Profit) AS DECIMAL(12,2)) AS TotalProfit,
+    CAST(AVG(Profit) AS DECIMAL(12,2)) AS AvgProfitPerOrder
+FROM Orders
+GROUP BY 
+    CASE 
+        WHEN Discount = 0 THEN 'No Discount'
+        WHEN Discount <= 0.2 THEN 'Low Discount (0-20%)'
+        WHEN Discount <= 0.4 THEN 'Medium Discount (20-40%)'
+        ELSE 'High Discount (40%+)'
+    END
+ORDER BY AvgProfitPerOrder DESC;
